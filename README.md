@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-GreenGrid Energy is a solar energy forecasting project that uses weather and solar generation data to predict the next day's solar energy output in kWh.
+GreenGrid Energy is a solar energy forecasting project that uses weather and solar generation data to predict next-day solar energy output in kWh.
 
-The project uses machine learning techniques to study the relationship between weather conditions and solar energy generation.
+The project uses machine learning regression models to study the relationship between weather conditions and solar energy generation.
 
 **Project Domain:** Artificial Intelligence and Machine Learning  
 **Project Duration:** 4 Weeks  
@@ -19,7 +19,7 @@ The project uses machine learning techniques to study the relationship between w
 - Predict next-day solar energy output.
 - Evaluate models using MAE, RMSE and R² score.
 - Develop a daily prediction script.
-- Generate a seven-day forecast visualization.
+- Generate a preliminary seven-point prediction visualization.
 - Work towards the required MAE of 0.5 kWh or lower.
 
 ## Technologies Used
@@ -127,7 +127,7 @@ The dataset included:
 - Original records: 90
 - Missing values: 0
 - Duplicate dates: 0
-- Cleaned forecasting records: 89 initially, after removing the final row without a next-day target.
+- Prepared forecasting records: 89, after removing the final row without a next-day target.
 
 ## 3. Baseline Model
 
@@ -170,10 +170,11 @@ The dataset included:
 - Created a next-day solar energy target.
 - Trained and compared multiple regression models.
 - Evaluated models using MAE, RMSE and R² score.
-- Saved and tested trained models.
+- Tested different Decision Tree depths.
+- Saved and tested the selected weather model.
 - Generated residual analysis charts.
 - Created experiment logs.
-- Developed a daily prediction script.
+- Developed a manually runnable daily prediction script.
 - Generated a preliminary seven-point prediction chart.
 
 ## 2. Weather Dataset Preparation
@@ -187,6 +188,7 @@ The hourly weather dataset contained:
 - Duplicate records: 0
 
 Hourly records were grouped into daily records using:
+
 - Average temperature
 - Average cloud cover
 - Average UV index
@@ -197,28 +199,34 @@ The resulting forecasting dataset contained 89 records after creating the next-d
 
 ## 3. Weather Model Comparison
 
-Four regression models were trained and evaluated using a chronological 80:20 split.
+Regression models were trained and evaluated using a chronological 80:20 split.
 
 | Model | MAE | RMSE | R² Score |
 |---|---:|---:|---:|
-| Linear Regression | 0.6123 | 0.6883 | -0.0399 |
-| Ridge Regression | 0.6039 | 0.6788 | -0.0113 |
-| Decision Tree | 0.8022 | 1.0409 | -1.3781 |
-| Random Forest | 0.6719 | 0.7980 | -0.3978 |
+| Linear Regression | 0.6212 | 0.7134 | -0.1172 |
+| Ridge Regression | 0.6039 | 0.6788 | -0.0115 |
+| Decision Tree (depth 2) | 0.4969 | 0.5933 | 0.2272 |
+| Decision Tree (depth 3) | 0.5599 | 0.6486 | 0.0766 |
+| Decision Tree (depth 4) | 0.5420 | 0.6273 | 0.1362 |
+| Decision Tree (depth 5) | 0.5368 | 0.6195 | 0.1576 |
+| Random Forest | 0.6464 | 0.7547 | -0.2502 |
 
-### Best Weather Model
+### Best Experimental Weather Model
 
-**Selected model:** Ridge Regression
+**Selected model:** Decision Tree Regressor  
+**Maximum depth:** 2
 
 | Metric | Result |
 |---|---:|
-| MAE | 0.6039 kWh |
-| RMSE | 0.6788 kWh |
-| R² Score | -0.0113 |
+| MAE | 0.4969 kWh |
+| RMSE | 0.5933 kWh |
+| R² Score | 0.2272 |
 
 **Required MAE:** 0.5 kWh or lower.
 
-**Result:** Ridge Regression achieved the lowest MAE among the four weather models tested. However, the required MAE target has not yet been achieved.
+**Result:** The Decision Tree model with depth 2 achieved an exploratory MAE of 0.4969 kWh, which is numerically below the required threshold.
+
+**Evaluation limitation:** Different model settings were compared using the same chronological test split. Therefore, the test set was reused during model selection. The result should be treated as exploratory, not as an independent final performance result. A separate untouched validation or future test period is needed for stronger confirmation.
 
 ## 4. Additional Experiment – Energy Predictions Dataset
 
@@ -236,23 +244,27 @@ Two models were evaluated:
 | Dummy Regressor | 193.068 | 221.320 | -0.002 |
 | Random Forest | 192.648 | 222.725 | -0.014 |
 
-This experiment was recorded separately because its solar generation target uses a different scale from the daily weather forecasting dataset.
+This experiment was recorded separately because its solar generation target uses a different scale from the daily weather forecasting dataset. Its scores should not be directly compared with the weather model's scores.
 
 ## 5. Saved Models and Testing
 
-The following models were saved:
+The following model files were generated:
 
 - `output/best_solar_model.pkl`
 - `output/energy_predictions_model.pkl`
 - `output/best_weather_model.pkl`
 
-The saved weather model was loaded and tested successfully.
+The selected weather model was saved and loaded successfully.
 
-A sample prediction produced approximately **9.552 kWh**.
+A sample input produced the following prediction:
+
+**Predicted next-day solar generation: 9.423 kWh**
+
+This is a sample model test, not a measured future generation result.
 
 ## 6. Residual Analysis
 
-Residual analysis was performed to understand the difference between actual and predicted values.
+Residual analysis was performed to understand the differences between actual and predicted values.
 
 Generated charts:
 
@@ -260,11 +272,16 @@ Generated charts:
 - `output/predictions_residual_analysis.png`
 - `output/weather_residual_analysis.png`
 
-The weather model's test MAE was 0.6039 kWh.
+The selected weather model's exploratory test results were:
+
+- MAE: 0.4969 kWh
+- RMSE: 0.5933
+- R² Score: 0.2272
+- Mean Residual: 0.0138
 
 ## 7. Experiment Tracking
 
-Experiments were recorded to compare model performance and settings.
+Experiments were recorded to compare model performance, input features and settings.
 
 Generated experiment logs:
 
@@ -272,59 +289,57 @@ Generated experiment logs:
 - `output/experiment_log_predictions.csv`
 - `output/weather_experiment_log.csv`
 
+The weather experiment log includes comparisons of Linear Regression, Ridge Regression, Decision Tree models with different depths and Random Forest.
+
 ## 8. Daily Prediction
 
 A daily prediction script was developed.
 
-Script:
-
-`src/daily_prediction.py`
+**Script:** `src/daily_prediction.py`
 
 The script successfully:
-- Loaded the saved Ridge Regression model.
+
+- Loaded the saved Decision Tree model.
 - Read the latest available historical weather record.
 - Generated a next-day prediction.
 - Saved the prediction to `output/daily_prediction.csv`.
 
-Sample output:
+Latest recorded sample output:
 
-**Predicted solar generation: 9.381 kWh**
+**Predicted next-day solar generation: 8.985 kWh**
 
-The current script uses historical data and does not yet fetch live weather from an API.
+The script currently runs manually using the available historical dataset. It does not yet fetch live weather from an API or run on an automatic schedule.
 
-## 9. Preliminary Seven-Point Forecast
+## 9. Preliminary Seven-Point Prediction
 
-Script:
+**Script:** `src/seven_day_forecast.py`
 
-`src/seven_day_forecast.py`
+**Generated chart:** `output/seven_day_forecast.png`
 
-Generated chart:
+The script successfully generated seven predictions using the latest seven historical records.
 
-`output/seven_day_forecast.png`
-
-The script successfully generated seven predictions and saved the chart.
-
-**Important:** The current chart uses seven historical weather records as inputs. It is a preliminary prediction demonstration, not a genuine future seven-day weather-based forecast.
+**Important limitation:** These are predictions for historical weather records. They are not a genuine future seven-day forecast based on future weather information.
 
 ---
 
 # Challenges and Limitations
 
 - The available weather dataset contains only 90 days of historical records.
-- The best weather model's MAE is 0.6039 kWh, above the required 0.5 kWh.
-- The weather model has a negative R² score, indicating that it has not outperformed a mean-based baseline on the held-out test data.
+- The best exploratory weather model achieved an MAE of 0.4969 kWh, but the test set was reused during model selection.
+- An independent evaluation is still needed to confirm the MAE acceptance criterion.
 - The current daily prediction script does not fetch live weather data.
-- Genuine future weather forecast features are not yet integrated.
-- Daily scheduling and complete end-to-end automation are still pending.
+- Future weather forecast features are not yet integrated.
+- Automatic daily scheduling and complete end-to-end automation are still pending.
+- The seven-point chart uses historical weather records rather than genuine future weather data.
 
 # Remaining Work – Weeks 3 and 4
 
-## Week 3 – Model Improvement
+## Week 3 – Model Improvement and Evaluation
 
 - Investigate ways to improve model performance.
 - Test suitable regression algorithms and parameters.
-- Validate the model without using test data for tuning.
-- Work towards the required MAE.
+- Create a separate validation approach and avoid using the final test set for tuning.
+- Evaluate the model on independent data when available.
 - Generate a genuine seven-day forecast using future weather information.
 
 ## Week 4 – Automation and Final Delivery
@@ -335,6 +350,8 @@ The script successfully generated seven predictions and saved the chart.
 - Configure daily scheduling.
 - Complete project documentation.
 - Prepare final project results and evidence.
+
+---
 
 # How to Run the Project
 
@@ -370,19 +387,31 @@ For Windows PowerShell:
 python -m pip install -r requirements.txt
 ```
 
-## 6. Run the Weather Model Comparison
+## 6. Prepare the Weather Dataset
+
+```bash
+python src/prepare_weather_daily_data.py
+```
+
+## 7. Run the Weather Model Comparison
 
 ```bash
 python src/train_weather_models.py
 ```
 
-## 7. Run the Daily Prediction
+## 8. Save the Selected Weather Model
+
+```bash
+python src/save_weather_model.py
+```
+
+## 9. Run the Daily Prediction
 
 ```bash
 python src/daily_prediction.py
 ```
 
-## 8. Generate the Preliminary Seven-Point Chart
+## 10. Generate the Preliminary Seven-Point Chart
 
 ```bash
 python src/seven_day_forecast.py
@@ -392,8 +421,10 @@ python src/seven_day_forecast.py
 
 # Conclusion
 
-During Weeks 1 and 2, the GreenGrid Energy project progressed through dataset inspection, data cleaning, feature preparation, baseline model development, model comparison, evaluation, experiment tracking and preliminary prediction automation.
+During Weeks 1 and 2, the GreenGrid Energy project progressed through dataset inspection, data cleaning, feature preparation, baseline model development, model comparison, evaluation, experiment tracking and preliminary prediction scripting.
 
-The current best weather model is Ridge Regression, with an MAE of 0.6039 kWh. Further model improvement and live weather API integration are required to meet the project's acceptance criteria.
+The best experimental weather model is a Decision Tree Regressor with maximum depth 2, achieving an MAE of 0.4969 kWh, RMSE of 0.5933 and R² score of 0.2272 on the reused chronological test split.
 
-The project will continue with model optimization, genuine future weather forecasting and daily automation.
+Further independent validation, live weather API integration, genuine future weather forecasting and automatic daily execution are still required to complete the project's acceptance criteria.
+
+The project will continue with model optimization, deployment and final documentation in Weeks 3 and 4.
