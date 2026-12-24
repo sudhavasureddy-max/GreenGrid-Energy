@@ -1,0 +1,6 @@
+Experiment,Dataset,Model,Settings,MAE,RMSE,R2
+EXP-01,cleaned_daily_forecasting.csv,Linear Regression,"StandardScaler, default settings",0.605939,0.682902,-0.02695
+EXP-02,cleaned_daily_forecasting.csv,Ridge Regression,"StandardScaler, alpha=1.0",0.605952,0.682885,-0.026899
+EXP-03,cleaned_daily_forecasting.csv,Decision Tree,"max_depth=3, random_state=42",0.597222,0.684096,-0.030546
+EXP-04,cleaned_daily_forecasting.csv,Random Forest,"n_estimators=100, max_depth=3",0.641453,0.714892,-0.125419
+EXP-05,cleaned_daily_forecasting.csv,Gradient Boosting,"n_estimators=100, learning_rate=0.05, max_depth=2",0.710837,0.803982,-0.423395
