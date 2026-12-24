@@ -1,14 +1,17 @@
 
 import pandas as pd
 import joblib
+from pathlib import Path
 
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.model_selection import train_test_split
 
-# Load dataset
-df = pd.read_csv("output/cleaned_daily_forecasting.csv")
+BASE_DIR = Path(__file__).resolve().parents[1]
 
-# Select features
+data_path = BASE_DIR / "output" / "cleaned_daily_forecasting.csv"
+
+df = pd.read_csv(data_path)
+
 features = [
     "avg_temp_c",
     "peak_irradiance_wm2",
@@ -19,12 +22,10 @@ features = [
 X = df[features]
 y = df["next_day_solar_kwh"]
 
-# Chronological split
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, shuffle=False
 )
 
-# Train best model
 model = DecisionTreeRegressor(
     max_depth=3,
     random_state=42
@@ -32,8 +33,14 @@ model = DecisionTreeRegressor(
 
 model.fit(X_train, y_train)
 
-# Save trained model
-joblib.dump(model, "output/best_solar_model.pkl")
+output_dir = BASE_DIR / "output"
+output_dir.mkdir(exist_ok=True)
+
+model_path = output_dir / "best_solar_model.pkl"
+
+joblib.dump(model, model_path)
 
 print("Best model saved successfully!")
-print("File: output/best_solar_model.pkl")
+print("Model: Decision Tree Regressor")
+print("Features:", features)
+print("File:", model_path)

@@ -1,0 +1,5 @@
+Experiment,Dataset,Model,Settings,MAE,RMSE,R2
+EXP-08,weather_daily_forecasting.csv,Linear Regression,"StandardScaler, default settings",0.6123,0.6883,-0.0399
+EXP-09,weather_daily_forecasting.csv,Ridge Regression,"StandardScaler, alpha=1.0",0.6039,0.6788,-0.0113
+EXP-10,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, random_state=42",0.8022,1.0409,-1.3781
+EXP-11,weather_daily_forecasting.csv,Random Forest,"n_estimators=100, max_depth=3, random_state=42",0.6719,0.798,-0.3978

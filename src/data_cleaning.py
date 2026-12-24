@@ -10,7 +10,6 @@ df = pd.read_csv(file_path)
 print("Original Dataset Shape:", df.shape)
 
 df["date"] = pd.to_datetime(df["date"])
-
 df = df.sort_values("date").reset_index(drop=True)
 
 print("\nMissing Values:")
@@ -18,9 +17,12 @@ print(df.isnull().sum())
 
 print("\nDuplicate Dates:", df["date"].duplicated().sum())
 
+df["previous_day_solar_kwh"] = df["total_solar_kwh"].shift(1)
 df["next_day_solar_kwh"] = df["total_solar_kwh"].shift(-1)
 
-df = df.dropna(subset=["next_day_solar_kwh"])
+df = df.dropna(
+    subset=["previous_day_solar_kwh", "next_day_solar_kwh"]
+)
 
 cleaned_df = df[
     [
@@ -29,6 +31,7 @@ cleaned_df = df[
         "peak_irradiance_wm2",
         "cloud_cover_avg_pct",
         "wind_avg_kmh",
+        "previous_day_solar_kwh",
         "next_day_solar_kwh"
     ]
 ]
