@@ -8,7 +8,7 @@ from pathlib import Path
 base_dir = Path(__file__).resolve().parents[1]
 
 data_path = base_dir / "output" / "weather_daily_forecasting.csv"
-model_path = base_dir / "output" / "best_weather_model.pkl"
+model_path = base_dir / "output" / "models" / "weather_model_v1.joblib"
 chart_path = base_dir / "output" / "seven_day_forecast.png"
 
 df = pd.read_csv(data_path)
@@ -24,7 +24,6 @@ features = [
 model = joblib.load(model_path)
 
 latest_weather = df[features].tail(7)
-
 predictions = model.predict(latest_weather)
 
 forecast = pd.DataFrame({
@@ -33,12 +32,10 @@ forecast = pd.DataFrame({
 })
 
 print("Seven-Day Prediction (Historical Data-Based)")
-print("Model: Decision Tree")
-print("Max depth: 2")
+print("Model version: v1")
 print(forecast.to_string(index=False))
 
 plt.figure(figsize=(9, 5))
-
 plt.plot(
     forecast["Day"],
     forecast["Predicted_Solar_kWh"],
@@ -47,13 +44,13 @@ plt.plot(
 
 plt.xlabel("Historical Record (Day)")
 plt.ylabel("Predicted Solar Generation (kWh)")
-plt.title("Seven-Day Historical Solar Prediction - Decision Tree")
+plt.title("Seven-Day Historical Solar Prediction - Random Forest v1")
 plt.xticks(range(1, 8))
 plt.grid(True)
 
 plt.tight_layout()
 plt.savefig(chart_path)
-plt.show()
+plt.close()
 
 print("\nSeven-day prediction chart saved!")
 print("File:", chart_path)

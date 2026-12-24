@@ -1,2 +1,2 @@
-predicted_next_day_solar_kwh
-8.985
+prediction_date,model_version,predicted_next_day_solar_kwh
+2026-12-24,v1,9.908
