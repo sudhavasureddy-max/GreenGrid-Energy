@@ -1,3 +1,4 @@
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import joblib
@@ -16,13 +17,12 @@ features = [
     "temperature_c",
     "cloud_cover_pct",
     "uv_index",
-    "solar_irradiance_wm2"
+    "solar_irradiance_wm2",
+    "panel_output_kwh"
 ]
 
-# Load saved model
 model = joblib.load(model_path)
 
-# Select the latest 7 available weather records
 latest_weather = df[features].tail(7)
 
 predictions = model.predict(latest_weather)
@@ -32,10 +32,11 @@ forecast = pd.DataFrame({
     "Predicted_Solar_kWh": predictions
 })
 
-print("Seven-Day Forecast")
+print("Seven-Day Prediction (Historical Data-Based)")
+print("Model: Decision Tree")
+print("Max depth: 2")
 print(forecast.to_string(index=False))
 
-# Create forecast chart
 plt.figure(figsize=(9, 5))
 
 plt.plot(
@@ -44,9 +45,9 @@ plt.plot(
     marker="o"
 )
 
-plt.xlabel("Forecast Day")
+plt.xlabel("Historical Record (Day)")
 plt.ylabel("Predicted Solar Generation (kWh)")
-plt.title("Seven-Day Solar Energy Forecast")
+plt.title("Seven-Day Historical Solar Prediction - Decision Tree")
 plt.xticks(range(1, 8))
 plt.grid(True)
 
@@ -54,5 +55,5 @@ plt.tight_layout()
 plt.savefig(chart_path)
 plt.show()
 
-print("\nSeven-day forecast chart saved!")
+print("\nSeven-day prediction chart saved!")
 print("File:", chart_path)

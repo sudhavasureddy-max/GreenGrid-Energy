@@ -1,5 +1,9 @@
 Experiment,Dataset,Model,Settings,MAE,RMSE,R2
-EXP-08,weather_daily_forecasting.csv,Linear Regression,"StandardScaler, default settings",0.6123,0.6883,-0.0399
-EXP-09,weather_daily_forecasting.csv,Ridge Regression,"StandardScaler, alpha=1.0",0.6039,0.6788,-0.0113
-EXP-10,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, random_state=42",0.8022,1.0409,-1.3781
-EXP-11,weather_daily_forecasting.csv,Random Forest,"n_estimators=100, max_depth=3, random_state=42",0.6719,0.798,-0.3978
+EXP-08,weather_daily_forecasting.csv,Linear Regression,"StandardScaler, 4 features",0.6123,0.6883,-0.0399
+EXP-09,weather_daily_forecasting.csv,Ridge Regression,"StandardScaler, alpha=1.0, 4 features",0.6039,0.6788,-0.0113
+EXP-10,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, 4 features",0.8022,1.0409,-1.3781
+EXP-11,weather_daily_forecasting.csv,Random Forest,"n_estimators=100, max_depth=3, 4 features",0.6719,0.798,-0.3978
+EXP-12,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, 5 features",0.5599,0.6486,0.0766
+EXP-13,weather_daily_forecasting.csv,Decision Tree,"max_depth=2, 5 features",0.4969,0.5933,0.2272
+EXP-14,weather_daily_forecasting.csv,Decision Tree,"max_depth=4, 5 features",0.542,0.6273,0.1362
+EXP-15,weather_daily_forecasting.csv,Decision Tree,"max_depth=5, 5 features",0.5368,0.6195,0.1576

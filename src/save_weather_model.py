@@ -1,10 +1,9 @@
+
 import pandas as pd
 import joblib
 
 from pathlib import Path
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
+from sklearn.tree import DecisionTreeRegressor
 
 base_dir = Path(__file__).resolve().parents[1]
 
@@ -17,7 +16,8 @@ features = [
     "temperature_c",
     "cloud_cover_pct",
     "uv_index",
-    "solar_irradiance_wm2"
+    "solar_irradiance_wm2",
+    "panel_output_kwh"
 ]
 
 target = "next_day_solar_kwh"
@@ -31,15 +31,18 @@ split_index = int(len(df) * 0.8)
 X_train = X.iloc[:split_index]
 y_train = y.iloc[:split_index]
 
-model = Pipeline([
-    ("scaler", StandardScaler()),
-    ("model", Ridge(alpha=1.0))
-])
+# Best model: Decision Tree with depth 2
+model = DecisionTreeRegressor(
+    max_depth=2,
+    random_state=42
+)
 
 model.fit(X_train, y_train)
 
 joblib.dump(model, model_path)
 
 print("Best weather model saved successfully!")
-print("Model: Ridge Regression")
+print("Model: Decision Tree")
+print("Max depth: 2")
+print("Features:", features)
 print("File:", model_path)

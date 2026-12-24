@@ -1,3 +1,4 @@
+
 import pandas as pd
 
 from pathlib import Path
@@ -18,7 +19,8 @@ features = [
     "temperature_c",
     "cloud_cover_pct",
     "uv_index",
-    "solar_irradiance_wm2"
+    "solar_irradiance_wm2",
+    "panel_output_kwh"
 ]
 
 target = "next_day_solar_kwh"
@@ -44,8 +46,20 @@ models = {
         ("scaler", StandardScaler()),
         ("model", Ridge(alpha=1.0))
     ]),
-    "Decision Tree": DecisionTreeRegressor(
+    "Decision Tree Depth 2": DecisionTreeRegressor(
+        max_depth=2,
+        random_state=42
+    ),
+    "Decision Tree Depth 3": DecisionTreeRegressor(
         max_depth=3,
+        random_state=42
+    ),
+    "Decision Tree Depth 4": DecisionTreeRegressor(
+        max_depth=4,
+        random_state=42
+    ),
+    "Decision Tree Depth 5": DecisionTreeRegressor(
+        max_depth=5,
         random_state=42
     ),
     "Random Forest": RandomForestRegressor(
