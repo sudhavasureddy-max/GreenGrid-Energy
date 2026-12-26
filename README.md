@@ -2,9 +2,9 @@
 
 ## 1. Project Overview
 
-This project predicts solar panel energy generation using weather information for Hyderabad, India.
+This project predicts next-day solar panel energy generation using weather information for Hyderabad, India.
 
-The project uses machine learning to estimate daily solar energy generation in kWh.
+Machine learning models use daily weather features to estimate solar generation in kWh.
 
 ## 2. Technologies Used
 
@@ -29,65 +29,88 @@ Weather features:
 - Solar irradiance
 
 Target:
-- Daily solar generation in kWh
+- Next-day solar generation in kWh
 
-## 4. Machine Learning Model
+The hourly dataset is transformed into a daily forecasting dataset.
 
-The selected model is Linear Regression (Version 3).
+## 4. Machine Learning and Evaluation
 
-The dataset was divided chronologically:
-- Training: 54 records
+The project compares multiple regression models and selects the best model using validation MAE.
+
+The data is divided chronologically:
+- Training: 53 records
 - Validation: 18 records
 - Testing: 18 records
 
-### Model Evaluation
+The test set is kept separate from model selection.
+
+### Selected Model
+
+- Model version: v4
+- Selected model: Decision Tree Regressor (Depth 3)
+- Validation MAE: 0.4594 kWh
+
+### Held-Out Test Results
 
 | Metric | Result |
 |---|---:|
-| Validation MAE | 0.0079 kWh |
-| Test MAE | 0.013132 kWh |
-| Test RMSE | 0.015262 kWh |
-| Test R² | 0.999489 |
+| Test MAE | 0.8014 kWh |
+| Test RMSE | 1.0399 kWh |
+| Test R² | -1.3739 |
 
-The held-out test MAE is below the project target of 0.5 kWh on this dataset.
+**Acceptance status:** The required test MAE is 0.5 kWh or lower. The current test MAE is 0.8014 kWh, so this acceptance criterion has not yet been met.
 
-## 5. Live Weather Forecasting
+## 5. Model Versioning and Experiment Tracking
+
+The selected model and its metadata are saved separately.
+
+Files:
+- `output/models/weather_model_v4.joblib`
+- `output/models/weather_model_v4_metadata.json`
+- `output/weather_model_results.csv`
+- `output/weather_experiment_summary.json`
+- `output/weather_test_predictions.csv`
+
+The experiment results record model comparisons and held-out test performance.
+
+## 6. Live Weather Forecasting
 
 The project fetches weather forecast information for Hyderabad.
 
 - OpenWeatherMap provides temperature and cloud cover.
 - Open-Meteo provides UV index and solar radiation.
 
-The fetched weather information is saved in `output/live_weather.csv`.
+The fetched weather information is saved in:
 
-## 6. Daily Solar Prediction
+`output/live_weather.csv`
 
-The daily prediction script uses the saved model and live weather data to predict solar generation.
+## 7. Daily Solar Prediction
 
-Output file:
+The daily prediction script loads the versioned model and live weather data to predict next-day solar generation.
+
+Output:
 
 `output/daily_prediction.csv`
 
-## 7. Seven-Day Forecast
+## 8. Seven-Day Forecast
 
-The project generates a seven-day solar energy forecast using live weather forecast data.
+The project generates a seven-day solar generation forecast using live weather forecast data.
 
 Output files:
-
 - `output/seven_day_forecast.csv`
 - `output/seven_day_forecast.png`
 
-## 8. Model Evaluation Evidence
+## 9. Residual Analysis
 
-The project generates:
+Residual analysis is performed using held-out test predictions.
 
-- `output/weather_test_evaluation.json`
-- `output/weather_residual_plot.png`
-- `output/weather_experiment_log.csv`
-- `output/models/weather_model_v3.joblib`
-- `output/models/weather_model_v3_metadata.json`
+Output:
 
-## 9. Setup Instructions
+`output/weather_residual_plot.png`
+
+Current test MAE: 0.8014 kWh.
+
+## 10. Setup Instructions
 
 Clone the repository:
 
@@ -114,30 +137,26 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root and add your API key:
+Create a `.env` file in the project root:
 
 ```text
 OPENWEATHERMAP_API_KEY=your_api_key_here
 ```
 
-## 10. Run the Project
+Do not commit the `.env` file or expose your API key.
 
-Prepare the daily dataset:
+## 11. Run the Project
+
+Prepare the daily forecasting dataset:
 
 ```bash
 python src/prepare_weather_daily_data.py
 ```
 
-Train and evaluate models:
+Train, compare, and evaluate models:
 
 ```bash
 python src/train_weather_models.py
-```
-
-Save the selected model:
-
-```bash
-python src/save_weather_model.py
 ```
 
 Fetch live weather:
@@ -158,26 +177,22 @@ Generate seven-day forecast:
 python src/seven_day_forecast.py
 ```
 
-Evaluate the test set:
+Perform residual analysis:
 
 ```bash
-python src/evaluate_weather_test.py
+python src/residual_analysis.py
 ```
 
-Log the experiment:
+## 12. Limitations
 
-```bash
-python src/log_weather_experiments.py
-```
-
-## 11. Limitations
-
-- Model performance is evaluated on the available 90-day dataset.
-- Independent real-world validation is still required.
-- The seven-day forecast uses Open-Meteo weather data.
+- The available dataset contains only 90 days of hourly observations.
+- The held-out test MAE is currently above the required threshold.
+- Additional historical data and independent real-world validation are needed to improve confidence in model performance.
 - Live predictions depend on external weather API availability.
-- Automated scheduling and deployment are not claimed as completed.
+- Automated scheduling and production deployment are not claimed as completed.
 
-## 12. Project Status
+## 13. Project Status
 
-The current project includes data preparation, model training, validation, held-out test evaluation, model versioning, live weather integration, daily prediction, seven-day forecasting, and experiment logging.
+The project includes daily data preparation, chronological train/validation/test splitting, model comparison, versioned model artifacts, held-out test evaluation, residual analysis, live weather integration, daily prediction, and seven-day forecasting.
+
+The test MAE acceptance target remains pending further model improvement.

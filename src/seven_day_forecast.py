@@ -11,8 +11,8 @@ from zoneinfo import ZoneInfo
 
 base_dir = Path(__file__).resolve().parents[1]
 
-model_path = base_dir / "output" / "models" / "weather_model_v3.joblib"
-metadata_path = base_dir / "output" / "models" / "weather_model_v3_metadata.json"
+model_path = base_dir / "output" / "models" / "weather_model_v4.joblib"
+metadata_path = base_dir / "output" / "models" / "weather_model_v4_metadata.json"
 csv_path = base_dir / "output" / "seven_day_forecast.csv"
 chart_path = base_dir / "output" / "seven_day_forecast.png"
 
@@ -97,15 +97,15 @@ plt.plot(
 
 plt.xlabel("Forecast Date")
 plt.ylabel("Predicted Solar Generation (kWh)")
-plt.title("Seven-Day Solar Generation Forecast - Model v3")
+plt.title("Seven-Day Next-Day Solar Forecast - Model v4")
 plt.xticks(rotation=30)
 plt.grid(True)
 
 plt.tight_layout()
-plt.savefig(chart_path)
+plt.savefig(chart_path, dpi=300)
 plt.close()
 
-print("Seven-day live forecast completed successfully!")
+print("Seven-day next-day forecast completed successfully!")
 print("Model version:", metadata["model_version"])
 print("\nForecast results:")
 print(weather_df[["date", "predicted_solar_kwh"]].to_string(index=False))

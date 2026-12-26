@@ -1,0 +1,20 @@
+{
+    "target": "target_solar_kwh",
+    "features": [
+        "temperature_c",
+        "cloud_cover_pct",
+        "uv_index",
+        "solar_irradiance_wm2"
+    ],
+    "training_records": 53,
+    "validation_records": 18,
+    "test_records": 18,
+    "selected_model": "Decision Tree Depth 3",
+    "selection_method": "Lowest validation MAE",
+    "validation_mae": 0.45944579945799446,
+    "test_mae": 0.8014159891598914,
+    "test_rmse": 1.0399394260954733,
+    "test_r2": -1.373902796417069,
+    "acceptance_threshold_kwh": 0.5,
+    "acceptance_passed": false
+}

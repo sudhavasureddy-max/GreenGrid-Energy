@@ -1,5 +1,8 @@
 
 import pandas as pd
+import json
+import joblib
+
 from pathlib import Path
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -10,6 +13,8 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 base_dir = Path(__file__).resolve().parents[1]
 data_path = base_dir / "output" / "weather_daily_forecasting.csv"
+output_dir = base_dir / "output"
+output_dir.mkdir(exist_ok=True)
 
 df = pd.read_csv(data_path)
 df["date"] = pd.to_datetime(df["date"])
@@ -70,7 +75,6 @@ results = []
 
 for name, model in models.items():
     model.fit(X_train, y_train)
-
     predictions = model.predict(X_validation)
 
     mae = mean_absolute_error(y_validation, predictions)
@@ -108,11 +112,61 @@ print("Test RMSE:", round(test_rmse, 4))
 print("Test R2:", round(test_r2, 4))
 
 results_df["Selected_Model"] = results_df["Model"] == best_name
+results_df.to_csv(output_dir / "weather_model_results.csv", index=False)
 
-results_path = base_dir / "output" / "weather_model_results.csv"
-results_df.to_csv(results_path, index=False)
+test_output = pd.DataFrame({
+    "actual_solar_kwh": y_test.values,
+    "predicted_solar_kwh": test_predictions,
+    "residual_kwh": y_test.values - test_predictions
+})
 
-print("\nTraining records:", len(X_train))
-print("Validation records:", len(X_validation))
-print("Test records:", len(X_test))
-print("Results saved to:", results_path)
+test_output.to_csv(output_dir / "weather_test_predictions.csv", index=False)
+
+summary = {
+    "target": target,
+    "features": features,
+    "training_records": len(X_train),
+    "validation_records": len(X_validation),
+    "test_records": len(X_test),
+    "selected_model": best_name,
+    "selection_method": "Lowest validation MAE",
+    "validation_mae": float(results_df.loc[best_index, "Validation_MAE"]),
+    "test_mae": float(test_mae),
+    "test_rmse": float(test_rmse),
+    "test_r2": float(test_r2),
+    "acceptance_threshold_kwh": 0.5,
+    "acceptance_passed": bool(test_mae <= 0.5)
+}
+
+with open(output_dir / "weather_experiment_summary.json", "w") as file:
+    json.dump(summary, file, indent=4)
+
+models_dir = output_dir / "models"
+models_dir.mkdir(parents=True, exist_ok=True)
+
+model_path = models_dir / "weather_model_v4.joblib"
+metadata_path = models_dir / "weather_model_v4_metadata.json"
+
+joblib.dump(best_model, model_path)
+
+metadata = {
+    "model_version": "v4",
+    "target": target,
+    "features": features,
+    "selected_model": best_name,
+    "validation_mae": float(results_df.loc[best_index, "Validation_MAE"]),
+    "test_mae": float(test_mae),
+    "acceptance_threshold_kwh": 0.5,
+    "acceptance_passed": bool(test_mae <= 0.5),
+    "training_records": len(X_train)
+}
+
+with open(metadata_path, "w") as file:
+    json.dump(metadata, file, indent=4)
+
+print("\nExperiment files saved successfully!")
+print("Model results:", output_dir / "weather_model_results.csv")
+print("Test predictions:", output_dir / "weather_test_predictions.csv")
+print("Experiment summary:", output_dir / "weather_experiment_summary.json")
+print("Versioned model saved:", model_path)
+print("Model metadata saved:", metadata_path)

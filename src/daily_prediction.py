@@ -7,8 +7,8 @@ from pathlib import Path
 
 base_dir = Path(__file__).resolve().parents[1]
 
-model_path = base_dir / "output" / "models" / "weather_model_v3.joblib"
-metadata_path = base_dir / "output" / "models" / "weather_model_v3_metadata.json"
+model_path = base_dir / "output" / "models" / "weather_model_v4.joblib"
+metadata_path = base_dir / "output" / "models" / "weather_model_v4_metadata.json"
 weather_path = base_dir / "output" / "live_weather.csv"
 output_path = base_dir / "output" / "daily_prediction.csv"
 
@@ -28,20 +28,22 @@ if X_live.isnull().any().any():
 
 prediction = model.predict(X_live)[0]
 
-prediction_date = weather.iloc[0]["date"]
+forecast_date = weather.iloc[0]["date"]
 
 result = pd.DataFrame([{
-    "prediction_date": prediction_date,
+    "forecast_date": forecast_date,
+    "target": metadata["target"],
     "model_version": metadata["model_version"],
-    "model_name": metadata["model_name"],
+    "selected_model": metadata["selected_model"],
     "predicted_solar_kwh": round(float(prediction), 3)
 }])
 
 output_path.parent.mkdir(parents=True, exist_ok=True)
 result.to_csv(output_path, index=False)
 
-print("Daily prediction completed successfully!")
+print("Daily next-day prediction completed successfully!")
 print("Model version:", metadata["model_version"])
-print("Forecast date:", prediction_date)
+print("Selected model:", metadata["selected_model"])
+print("Forecast date:", forecast_date)
 print("Predicted solar generation:", round(float(prediction), 3), "kWh")
 print("Saved to:", output_path)

@@ -1,2 +1,2 @@
-prediction_date,model_version,model_name,predicted_solar_kwh
-2026-12-27,v3,Linear Regression,6.006
+forecast_date,target,model_version,selected_model,predicted_solar_kwh
+2026-12-27,target_solar_kwh,v4,Decision Tree Depth 3,10.713

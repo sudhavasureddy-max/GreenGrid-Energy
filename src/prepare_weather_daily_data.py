@@ -20,16 +20,18 @@ daily = df.groupby("date").agg({
 daily["date"] = pd.to_datetime(daily["date"])
 daily = daily.sort_values("date").reset_index(drop=True)
 
-daily = daily.rename(columns={
-    "panel_output_kwh": "target_solar_kwh"
-})
+daily["target_solar_kwh"] = daily["panel_output_kwh"].shift(-1)
+daily["target_date"] = daily["date"].shift(-1)
 
+daily = daily.drop(columns=["panel_output_kwh"])
 daily = daily.dropna().reset_index(drop=True)
 
 output_path.parent.mkdir(parents=True, exist_ok=True)
 daily.to_csv(output_path, index=False)
 
-print("Same-day solar forecasting dataset created successfully!")
+print("Next-day solar forecasting dataset created successfully!")
 print("Records:", len(daily))
 print("Columns:", daily.columns.tolist())
-print("Saved to:", output_path)
+print("\nFirst 5 records:")
+print(daily.head())
+print("\nSaved to:", output_path)
