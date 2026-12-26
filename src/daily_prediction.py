@@ -7,8 +7,8 @@ from pathlib import Path
 
 base_dir = Path(__file__).resolve().parents[1]
 
-model_path = base_dir / "output" / "models" / "weather_model_v2.joblib"
-metadata_path = base_dir / "output" / "models" / "weather_model_v2_metadata.json"
+model_path = base_dir / "output" / "models" / "weather_model_v3.joblib"
+metadata_path = base_dir / "output" / "models" / "weather_model_v3_metadata.json"
 weather_path = base_dir / "output" / "live_weather.csv"
 output_path = base_dir / "output" / "daily_prediction.csv"
 
@@ -37,6 +37,7 @@ result = pd.DataFrame([{
     "predicted_solar_kwh": round(float(prediction), 3)
 }])
 
+output_path.parent.mkdir(parents=True, exist_ok=True)
 result.to_csv(output_path, index=False)
 
 print("Daily prediction completed successfully!")

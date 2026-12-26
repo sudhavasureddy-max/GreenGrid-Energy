@@ -1,3 +1,4 @@
+
 import pandas as pd
 from pathlib import Path
 
@@ -17,7 +18,6 @@ daily = df.groupby("date").agg({
 }).reset_index()
 
 daily["date"] = pd.to_datetime(daily["date"])
-
 daily = daily.sort_values("date").reset_index(drop=True)
 
 daily = daily.rename(columns={
@@ -27,10 +27,9 @@ daily = daily.rename(columns={
 daily = daily.dropna().reset_index(drop=True)
 
 output_path.parent.mkdir(parents=True, exist_ok=True)
-
 daily.to_csv(output_path, index=False)
 
-print("Daily forecasting dataset created successfully!")
+print("Same-day solar forecasting dataset created successfully!")
 print("Records:", len(daily))
 print("Columns:", daily.columns.tolist())
 print("Saved to:", output_path)

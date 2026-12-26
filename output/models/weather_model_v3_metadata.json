@@ -1,0 +1,21 @@
+{
+    "model_version": "v3",
+    "model_name": "Linear Regression",
+    "validation_mae": 0.0079,
+    "test_mae": 0.0131,
+    "test_rmse": 0.0153,
+    "test_r2": 0.9995,
+    "acceptance_target_mae_kwh": 0.5,
+    "test_mae_below_target": true,
+    "features": [
+        "temperature_c",
+        "cloud_cover_pct",
+        "uv_index",
+        "solar_irradiance_wm2"
+    ],
+    "target": "target_solar_kwh",
+    "training_records": 54,
+    "validation_records": 18,
+    "test_records": 18,
+    "created_at_utc": "2026-12-26T07:17:15.522429+00:00"
+}

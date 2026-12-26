@@ -11,8 +11,8 @@ from zoneinfo import ZoneInfo
 
 base_dir = Path(__file__).resolve().parents[1]
 
-model_path = base_dir / "output" / "models" / "weather_model_v2.joblib"
-metadata_path = base_dir / "output" / "models" / "weather_model_v2_metadata.json"
+model_path = base_dir / "output" / "models" / "weather_model_v3.joblib"
+metadata_path = base_dir / "output" / "models" / "weather_model_v3_metadata.json"
 csv_path = base_dir / "output" / "seven_day_forecast.csv"
 chart_path = base_dir / "output" / "seven_day_forecast.png"
 
@@ -30,7 +30,6 @@ url = "https://api.open-meteo.com/v1/forecast"
 params = {
     "latitude": 17.385,
     "longitude": 78.4867,
-    "daily": "temperature_2m_mean",
     "hourly": (
         "temperature_2m,"
         "cloud_cover,"
@@ -50,7 +49,9 @@ hourly = weather["hourly"]
 
 forecast_rows = []
 
-for i, forecast_date in enumerate(weather["daily"]["time"]):
+for forecast_date in sorted(set(
+    timestamp[:10] for timestamp in hourly["time"]
+)):
     date_hours = [
         j for j, timestamp in enumerate(hourly["time"])
         if timestamp.startswith(forecast_date)
@@ -82,6 +83,8 @@ predictions = model.predict(X_forecast)
 weather_df["model_version"] = metadata["model_version"]
 weather_df["predicted_solar_kwh"] = predictions.round(3)
 
+csv_path.parent.mkdir(parents=True, exist_ok=True)
+
 weather_df.to_csv(csv_path, index=False)
 
 plt.figure(figsize=(10, 5))
@@ -94,7 +97,7 @@ plt.plot(
 
 plt.xlabel("Forecast Date")
 plt.ylabel("Predicted Solar Generation (kWh)")
-plt.title("Seven-Day Solar Generation Forecast - Model v2")
+plt.title("Seven-Day Solar Generation Forecast - Model v3")
 plt.xticks(rotation=30)
 plt.grid(True)
 

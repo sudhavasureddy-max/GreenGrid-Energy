@@ -1,6 +1,5 @@
 
 import pandas as pd
-
 from pathlib import Path
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -13,6 +12,8 @@ base_dir = Path(__file__).resolve().parents[1]
 data_path = base_dir / "output" / "weather_daily_forecasting.csv"
 
 df = pd.read_csv(data_path)
+df["date"] = pd.to_datetime(df["date"])
+df = df.sort_values("date").reset_index(drop=True)
 
 features = [
     "temperature_c",

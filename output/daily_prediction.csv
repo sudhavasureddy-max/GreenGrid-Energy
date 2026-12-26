@@ -1,2 +1,2 @@
 prediction_date,model_version,model_name,predicted_solar_kwh
-2026-12-27,v2,Linear Regression,8.257
+2026-12-27,v3,Linear Regression,6.006

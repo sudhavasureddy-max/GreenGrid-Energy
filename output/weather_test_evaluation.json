@@ -1,10 +1,9 @@
 {
     "model": "Linear Regression",
-    "model_version": "v2",
+    "model_version": "v3",
     "training_records": 54,
     "validation_records": 18,
     "test_records": 18,
-    "validation_mae": 0.007877,
     "test_mae": 0.013132,
     "test_rmse": 0.015262,
     "test_r2": 0.999489,
