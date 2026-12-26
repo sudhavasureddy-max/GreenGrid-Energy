@@ -4,7 +4,7 @@
 
 This project predicts solar panel energy generation using weather information for Hyderabad, India.
 
-Machine learning models use daily weather features to estimate solar generation in kWh. The project includes model evaluation, versioned artifacts, live weather integration, daily predictions, and seven-day forecasting.
+Machine learning models use daily weather features to estimate solar generation in kWh. The project includes data preparation, model training, evaluation, versioned model artifacts, live weather integration, daily predictions, and seven-day forecasting.
 
 ## 2. Technologies Used
 
@@ -37,6 +37,7 @@ The hourly dataset is aggregated into a daily forecasting dataset. Weather featu
 Multiple regression models are compared. Model selection is based on validation MAE.
 
 The data is divided chronologically:
+
 - Training: 54 records
 - Validation: 18 records
 - Testing: 18 records
@@ -66,6 +67,7 @@ These results should be interpreted cautiously because the dataset contains only
 The selected model and its metadata are saved separately.
 
 Files:
+
 - `output/models/weather_model_v5.joblib`
 - `output/models/weather_model_v5_metadata.json`
 - `output/weather_model_results.csv`
@@ -79,6 +81,7 @@ The experiment results record model comparisons, validation metrics, and held-ou
 The project fetches weather forecast information for Hyderabad using the Open-Meteo API.
 
 Weather information includes:
+
 - Temperature
 - Cloud cover
 - UV index
@@ -96,23 +99,30 @@ Output:
 
 `output/daily_prediction.csv`
 
-## 8. Seven-Day Forecast
+## 8. Seven-Day Solar Forecast
 
-The project generates a seven-day solar generation forecast using weather forecast data.
+The project generates a seven-day solar generation forecast using live weather forecast data and the trained v5 model.
 
 Output files:
+
 - `output/seven_day_forecast.csv`
 - `output/seven_day_forecast.png`
 
+The forecast visualization displays predicted solar generation in kWh across seven forecast dates.
+
 ## 9. Residual Analysis
 
-Residual analysis is performed using held-out test predictions.
+Residual analysis is performed using held-out test predictions to examine prediction errors.
 
 Output:
 
 `output/weather_residual_plot.png`
 
-Held-out test MAE: 0.0131 kWh.
+Held-out test metrics:
+
+- MAE: 0.0131 kWh
+- RMSE: 0.0153 kWh
+- R²: 0.9995
 
 ## 10. Setup Instructions
 
@@ -129,7 +139,7 @@ Create a virtual environment:
 python -m venv .venv
 ```
 
-Activate it in Windows PowerShell:
+Activate the virtual environment in Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -161,10 +171,46 @@ Fetch live weather:
 python src/fetch_live_weather.py
 ```
 
-Generate daily prediction:
+Generate daily solar prediction:
 
 ```bash
 python src/daily_prediction.py
 ```
 
-Generate
+Generate seven-day solar forecast:
+
+```bash
+python src/seven_day_forecast.py
+```
+
+Perform residual analysis:
+
+```bash
+python src/residual_analysis.py
+```
+
+## 12. Limitations
+
+- The available dataset contains only 90 days of hourly observations.
+- Low test error on this dataset does not guarantee equivalent real-world accuracy.
+- Additional historical data and independent real-world validation are needed.
+- Live forecasts depend on external weather API availability.
+- Automated scheduling and production deployment are not claimed as completed.
+
+## 13. Project Status
+
+The project includes:
+
+- Daily weather data preparation
+- Chronological training, validation, and test splitting
+- Regression model comparison and selection
+- Versioned model artifacts and metadata
+- Held-out test evaluation
+- Residual analysis
+- Live weather integration
+- Daily solar prediction
+- Seven-day solar forecasting
+- Forecast CSV and visualization
+- Project documentation and setup instructions
+
+The held-out test MAE acceptance threshold of 0.5 kWh is met on the
