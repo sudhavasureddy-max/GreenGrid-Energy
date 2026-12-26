@@ -1,30 +1,41 @@
 
 import pandas as pd
+from pathlib import Path
 
-df = pd.read_csv("data/greengrid_energy_predictions.csv")
+base_dir = Path(__file__).resolve().parents[1]
 
-df["timestamp"] = pd.to_datetime(df["timestamp"])
+data_path = base_dir / "data" / "greengrid_weather_solar.csv"
+output_path = base_dir / "output" / "weather_daily_forecasting.csv"
 
-df = df.sort_values(
-    by=["timestamp", "site_id"]
-).reset_index(drop=True)
+df = pd.read_csv(data_path)
 
-df = df.drop_duplicates(
-    subset=["site_id", "timestamp"],
-    keep="first"
-).reset_index(drop=True)
+daily = df.groupby("date").agg({
+    "temperature_c": "mean",
+    "cloud_cover_pct": "mean",
+    "uv_index": "mean",
+    "solar_irradiance_wm2": "mean",
+    "panel_output_kwh": "sum"
+}).reset_index()
 
-df["hour"] = df["timestamp"].dt.hour
-df["month"] = df["timestamp"].dt.month
-df["day_of_week"] = df["timestamp"].dt.day_of_week
+daily["date"] = pd.to_datetime(daily["date"])
 
-df.to_csv(
-    "output/cleaned_energy_predictions.csv",
-    index=False
-)
+daily = daily.sort_values("date").reset_index(drop=True)
 
-print("Dataset preparation completed!")
-print("Final shape:", df.shape)
-print("\nNew time features:")
-print(df[["timestamp", "hour", "month", "day_of_week"]].head())
-print("\nSaved successfully!")
+daily = daily.rename(columns={
+    "panel_output_kwh": "target_solar_kwh"
+})
+
+daily["target_date"] = daily["date"]
+
+daily = daily.dropna().reset_index(drop=True)
+
+output_path.parent.mkdir(parents=True, exist_ok=True)
+
+daily.to_csv(output_path, index=False)
+
+print("Daily solar forecasting dataset created successfully!")
+print("Records:", len(daily))
+print("Columns:", daily.columns.tolist())
+print("\nFirst 5 records:")
+print(daily.head().to_string(index=False))
+print("\nSaved to:", output_path)

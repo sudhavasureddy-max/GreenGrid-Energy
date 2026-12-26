@@ -1,4 +1,5 @@
 {
+    "model_version": "v5",
     "target": "target_solar_kwh",
     "features": [
         "temperature_c",
@@ -6,15 +7,15 @@
         "uv_index",
         "solar_irradiance_wm2"
     ],
-    "training_records": 53,
+    "training_records": 54,
     "validation_records": 18,
     "test_records": 18,
-    "selected_model": "Decision Tree Depth 3",
+    "selected_model": "Linear Regression",
     "selection_method": "Lowest validation MAE",
-    "validation_mae": 0.45944579945799446,
-    "test_mae": 0.8014159891598914,
-    "test_rmse": 1.0399394260954733,
-    "test_r2": -1.373902796417069,
+    "validation_mae": 0.007876696136725099,
+    "test_mae": 0.013131533094874767,
+    "test_rmse": 0.015261567505561414,
+    "test_r2": 0.9994887360993127,
     "acceptance_threshold_kwh": 0.5,
-    "acceptance_passed": false
+    "acceptance_passed": true
 }

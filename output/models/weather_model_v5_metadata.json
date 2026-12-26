@@ -1,0 +1,18 @@
+{
+    "model_version": "v5",
+    "target": "target_solar_kwh",
+    "features": [
+        "temperature_c",
+        "cloud_cover_pct",
+        "uv_index",
+        "solar_irradiance_wm2"
+    ],
+    "selected_model": "Linear Regression",
+    "validation_mae": 0.007876696136725099,
+    "test_mae": 0.013131533094874767,
+    "test_rmse": 0.015261567505561414,
+    "test_r2": 0.9994887360993127,
+    "acceptance_threshold_kwh": 0.5,
+    "acceptance_passed": true,
+    "training_records": 72
+}

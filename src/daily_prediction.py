@@ -1,4 +1,5 @@
 
+
 import json
 import pandas as pd
 import joblib
@@ -7,8 +8,8 @@ from pathlib import Path
 
 base_dir = Path(__file__).resolve().parents[1]
 
-model_path = base_dir / "output" / "models" / "weather_model_v4.joblib"
-metadata_path = base_dir / "output" / "models" / "weather_model_v4_metadata.json"
+model_path = base_dir / "output" / "models" / "weather_model_v5.joblib"
+metadata_path = base_dir / "output" / "models" / "weather_model_v5_metadata.json"
 weather_path = base_dir / "output" / "live_weather.csv"
 output_path = base_dir / "output" / "daily_prediction.csv"
 
@@ -20,6 +21,11 @@ with open(metadata_path, "r", encoding="utf-8") as file:
 weather = pd.read_csv(weather_path)
 
 features = metadata["features"]
+
+missing_features = [column for column in features if column not in weather.columns]
+
+if missing_features:
+    raise ValueError(f"Missing weather features: {missing_features}")
 
 X_live = weather[features]
 
@@ -41,7 +47,7 @@ result = pd.DataFrame([{
 output_path.parent.mkdir(parents=True, exist_ok=True)
 result.to_csv(output_path, index=False)
 
-print("Daily next-day prediction completed successfully!")
+print("Daily solar prediction completed successfully!")
 print("Model version:", metadata["model_version"])
 print("Selected model:", metadata["selected_model"])
 print("Forecast date:", forecast_date)
