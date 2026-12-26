@@ -8,7 +8,6 @@ output_path = base_dir / "output" / "weather_daily_forecasting.csv"
 
 df = pd.read_csv(data_path)
 
-# Group hourly records into daily records
 daily = df.groupby("date").agg({
     "temperature_c": "mean",
     "cloud_cover_pct": "mean",
@@ -18,18 +17,20 @@ daily = df.groupby("date").agg({
 }).reset_index()
 
 daily["date"] = pd.to_datetime(daily["date"])
+
 daily = daily.sort_values("date").reset_index(drop=True)
 
-# Create next-day solar generation target
-daily["next_day_solar_kwh"] = daily["panel_output_kwh"].shift(-1)
+daily = daily.rename(columns={
+    "panel_output_kwh": "target_solar_kwh"
+})
 
-# Remove the final row because it has no next-day target
 daily = daily.dropna().reset_index(drop=True)
+
+output_path.parent.mkdir(parents=True, exist_ok=True)
 
 daily.to_csv(output_path, index=False)
 
-print("Daily weather dataset created successfully!")
-print("Dataset shape:", daily.shape)
-print("\nFirst five rows:")
-print(daily.head())
-print("\nSaved to:", output_path)
+print("Daily forecasting dataset created successfully!")
+print("Records:", len(daily))
+print("Columns:", daily.columns.tolist())
+print("Saved to:", output_path)

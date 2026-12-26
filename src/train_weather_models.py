@@ -10,7 +10,6 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 base_dir = Path(__file__).resolve().parents[1]
-
 data_path = base_dir / "output" / "weather_daily_forecasting.csv"
 
 df = pd.read_csv(data_path)
@@ -19,11 +18,10 @@ features = [
     "temperature_c",
     "cloud_cover_pct",
     "uv_index",
-    "solar_irradiance_wm2",
-    "panel_output_kwh"
+    "solar_irradiance_wm2"
 ]
 
-target = "next_day_solar_kwh"
+target = "target_solar_kwh"
 
 X = df[features]
 y = df[target]
@@ -49,20 +47,16 @@ models = {
         ("model", Ridge(alpha=1.0))
     ]),
     "Decision Tree Depth 2": DecisionTreeRegressor(
-        max_depth=2,
-        random_state=42
+        max_depth=2, random_state=42
     ),
     "Decision Tree Depth 3": DecisionTreeRegressor(
-        max_depth=3,
-        random_state=42
+        max_depth=3, random_state=42
     ),
     "Decision Tree Depth 4": DecisionTreeRegressor(
-        max_depth=4,
-        random_state=42
+        max_depth=4, random_state=42
     ),
     "Decision Tree Depth 5": DecisionTreeRegressor(
-        max_depth=5,
-        random_state=42
+        max_depth=5, random_state=42
     ),
     "Random Forest": RandomForestRegressor(
         n_estimators=100,
@@ -76,37 +70,28 @@ results = []
 for name, model in models.items():
     model.fit(X_train, y_train)
 
-    validation_predictions = model.predict(X_validation)
+    predictions = model.predict(X_validation)
 
-    validation_mae = mean_absolute_error(
-        y_validation, validation_predictions
-    )
-
-    validation_rmse = mean_squared_error(
-        y_validation, validation_predictions
-    ) ** 0.5
-
-    validation_r2 = r2_score(
-        y_validation, validation_predictions
-    )
+    mae = mean_absolute_error(y_validation, predictions)
+    rmse = mean_squared_error(y_validation, predictions) ** 0.5
+    r2 = r2_score(y_validation, predictions)
 
     results.append({
         "Model": name,
-        "Validation_MAE": validation_mae,
-        "Validation_RMSE": validation_rmse,
-        "Validation_R2": validation_r2
+        "Validation_MAE": mae,
+        "Validation_RMSE": rmse,
+        "Validation_R2": r2
     })
 
     print("\nModel:", name)
-    print("Validation MAE:", round(validation_mae, 4))
-    print("Validation RMSE:", round(validation_rmse, 4))
-    print("Validation R2:", round(validation_r2, 4))
+    print("Validation MAE:", round(mae, 4))
+    print("Validation RMSE:", round(rmse, 4))
+    print("Validation R2:", round(r2, 4))
 
 results_df = pd.DataFrame(results)
 
 best_index = results_df["Validation_MAE"].idxmin()
 best_name = results_df.loc[best_index, "Model"]
-
 best_model = models[best_name]
 
 test_predictions = best_model.predict(X_test)

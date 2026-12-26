@@ -1,9 +1,16 @@
-Experiment,Dataset,Model,Settings,MAE,RMSE,R2
-EXP-08,weather_daily_forecasting.csv,Linear Regression,"StandardScaler, 4 features",0.6123,0.6883,-0.0399
-EXP-09,weather_daily_forecasting.csv,Ridge Regression,"StandardScaler, alpha=1.0, 4 features",0.6039,0.6788,-0.0113
-EXP-10,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, 4 features",0.8022,1.0409,-1.3781
-EXP-11,weather_daily_forecasting.csv,Random Forest,"n_estimators=100, max_depth=3, 4 features",0.6719,0.798,-0.3978
-EXP-12,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, 5 features",0.5599,0.6486,0.0766
-EXP-13,weather_daily_forecasting.csv,Decision Tree,"max_depth=2, 5 features",0.4969,0.5933,0.2272
-EXP-14,weather_daily_forecasting.csv,Decision Tree,"max_depth=4, 5 features",0.542,0.6273,0.1362
-EXP-15,weather_daily_forecasting.csv,Decision Tree,"max_depth=5, 5 features",0.5368,0.6195,0.1576
+Experiment,Dataset,Model,Settings,MAE,RMSE,R2,Validation_MAE,Validation_RMSE,Validation_R2
+EXP-08,weather_daily_forecasting.csv,Linear Regression,"StandardScaler, 4 features",0.6123,0.6883,-0.0399,,,
+EXP-09,weather_daily_forecasting.csv,Ridge Regression,"StandardScaler, alpha=1.0, 4 features",0.6039,0.6788,-0.0113,,,
+EXP-10,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, 4 features",0.8022,1.0409,-1.3781,,,
+EXP-11,weather_daily_forecasting.csv,Random Forest,"n_estimators=100, max_depth=3, 4 features",0.6719,0.798,-0.3978,,,
+EXP-12,weather_daily_forecasting.csv,Decision Tree,"max_depth=3, 5 features",0.5599,0.6486,0.0766,,,
+EXP-13,weather_daily_forecasting.csv,Decision Tree,"max_depth=2, 5 features",0.4969,0.5933,0.2272,,,
+EXP-14,weather_daily_forecasting.csv,Decision Tree,"max_depth=4, 5 features",0.542,0.6273,0.1362,,,
+EXP-15,weather_daily_forecasting.csv,Decision Tree,"max_depth=5, 5 features",0.5368,0.6195,0.1576,,,
+EXP-V2-01,weather_daily_forecasting.csv,Linear Regression,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.007876696136725099,0.010441593806081919,0.9996362764181465
+EXP-V2-02,weather_daily_forecasting.csv,Ridge Regression,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.008234915948936697,0.010182316718928767,0.9996541155216423
+EXP-V2-03,weather_daily_forecasting.csv,Decision Tree Depth 2,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.16489898989898974,0.20204870688116935,0.8638084944579009
+EXP-V2-04,weather_daily_forecasting.csv,Decision Tree Depth 3,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.1416089947089951,0.1665735325916054,0.9074343484321088
+EXP-V2-05,weather_daily_forecasting.csv,Decision Tree Depth 4,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.12373597883597881,0.15239654413452824,0.9225202683820877
+EXP-V2-06,weather_daily_forecasting.csv,Decision Tree Depth 5,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.10879365079365035,0.13625468381139832,0.9380643427229537
+EXP-V2-07,weather_daily_forecasting.csv,Random Forest,"Same-date target, 4 weather features, chronological train-validation-test split",,,,0.12356902524664025,0.14586912446053318,0.9290153210017419

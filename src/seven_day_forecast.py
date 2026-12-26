@@ -1,56 +1,110 @@
 
+import requests
 import pandas as pd
 import matplotlib.pyplot as plt
 import joblib
+import json
 
 from pathlib import Path
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 base_dir = Path(__file__).resolve().parents[1]
 
-data_path = base_dir / "output" / "weather_daily_forecasting.csv"
-model_path = base_dir / "output" / "models" / "weather_model_v1.joblib"
+model_path = base_dir / "output" / "models" / "weather_model_v2.joblib"
+metadata_path = base_dir / "output" / "models" / "weather_model_v2_metadata.json"
+csv_path = base_dir / "output" / "seven_day_forecast.csv"
 chart_path = base_dir / "output" / "seven_day_forecast.png"
-
-df = pd.read_csv(data_path)
-
-features = [
-    "temperature_c",
-    "cloud_cover_pct",
-    "uv_index",
-    "solar_irradiance_wm2",
-    "panel_output_kwh"
-]
 
 model = joblib.load(model_path)
 
-latest_weather = df[features].tail(7)
-predictions = model.predict(latest_weather)
+with open(metadata_path, "r", encoding="utf-8") as file:
+    metadata = json.load(file)
 
-forecast = pd.DataFrame({
-    "Day": range(1, 8),
-    "Predicted_Solar_kWh": predictions
-})
+today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+start_date = today + timedelta(days=1)
+end_date = today + timedelta(days=7)
 
-print("Seven-Day Prediction (Historical Data-Based)")
-print("Model version: v1")
-print(forecast.to_string(index=False))
+url = "https://api.open-meteo.com/v1/forecast"
 
-plt.figure(figsize=(9, 5))
+params = {
+    "latitude": 17.385,
+    "longitude": 78.4867,
+    "daily": "temperature_2m_mean",
+    "hourly": (
+        "temperature_2m,"
+        "cloud_cover,"
+        "uv_index,"
+        "shortwave_radiation"
+    ),
+    "start_date": start_date.isoformat(),
+    "end_date": end_date.isoformat(),
+    "timezone": "Asia/Kolkata"
+}
+
+response = requests.get(url, params=params, timeout=30)
+response.raise_for_status()
+
+weather = response.json()
+hourly = weather["hourly"]
+
+forecast_rows = []
+
+for i, forecast_date in enumerate(weather["daily"]["time"]):
+    date_hours = [
+        j for j, timestamp in enumerate(hourly["time"])
+        if timestamp.startswith(forecast_date)
+    ]
+
+    if not date_hours:
+        raise ValueError(f"No hourly weather data for {forecast_date}")
+
+    record = {
+        "date": forecast_date,
+        "temperature_c": sum(hourly["temperature_2m"][j] for j in date_hours) / len(date_hours),
+        "cloud_cover_pct": sum(hourly["cloud_cover"][j] for j in date_hours) / len(date_hours),
+        "uv_index": sum(hourly["uv_index"][j] for j in date_hours) / len(date_hours),
+        "solar_irradiance_wm2": sum(hourly["shortwave_radiation"][j] for j in date_hours) / len(date_hours)
+    }
+
+    forecast_rows.append(record)
+
+weather_df = pd.DataFrame(forecast_rows)
+
+features = metadata["features"]
+X_forecast = weather_df[features]
+
+if X_forecast.isnull().any().any():
+    raise ValueError("Weather forecast contains missing values.")
+
+predictions = model.predict(X_forecast)
+
+weather_df["model_version"] = metadata["model_version"]
+weather_df["predicted_solar_kwh"] = predictions.round(3)
+
+weather_df.to_csv(csv_path, index=False)
+
+plt.figure(figsize=(10, 5))
+
 plt.plot(
-    forecast["Day"],
-    forecast["Predicted_Solar_kWh"],
+    weather_df["date"],
+    weather_df["predicted_solar_kwh"],
     marker="o"
 )
 
-plt.xlabel("Historical Record (Day)")
+plt.xlabel("Forecast Date")
 plt.ylabel("Predicted Solar Generation (kWh)")
-plt.title("Seven-Day Historical Solar Prediction - Random Forest v1")
-plt.xticks(range(1, 8))
+plt.title("Seven-Day Solar Generation Forecast - Model v2")
+plt.xticks(rotation=30)
 plt.grid(True)
 
 plt.tight_layout()
 plt.savefig(chart_path)
 plt.close()
 
-print("\nSeven-day prediction chart saved!")
-print("File:", chart_path)
+print("Seven-day live forecast completed successfully!")
+print("Model version:", metadata["model_version"])
+print("\nForecast results:")
+print(weather_df[["date", "predicted_solar_kwh"]].to_string(index=False))
+print("\nCSV saved:", csv_path)
+print("Chart saved:", chart_path)
